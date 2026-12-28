@@ -1,5 +1,7 @@
 from lib import *
 import lib
+from board import bcard
+lib.SKIP.add(1)
 lib.ZOOM=',scale=1458:2592:flags=lanczos,crop=1080:1920:189:150'
 os.chdir(B+'vb')
 
@@ -49,17 +51,17 @@ seq=[]
 seq+=clip('a',[('2046',20.42,24.74,'¿Quieres empezar este 2027 con claridad, intención y propósito?'),
                ('2048',7.72,12.40,'Hoy desde Prismabela te damos 5 tips para crear tu vision board.')])
 seq+=clip('t1',[('2049',0.84,3.04,'Uno, crea un ambiente que te inspire.')])
-seq.append(tcard('c1','Tip 1','Prepara un espacio tranquilo y regálate un momento para conectar contigo.',seed=1))
+seq.append(bcard('b1',1,'Tip 1','Prepara un espacio tranquilo y regálate un momento para conectar contigo.',total=5.8,type_dur=2.4,seed=1))
 seq+=clip('t2',[('2050',8.42,11.10,'Dos, define qué quieres para tu vida.')])
-seq.append(tcard('c2','Tip 2','No pienses solo en lo que quieres tener, sino en cómo quieres sentirte.',seed=2))
+seq.append(bcard('b2',2,'Tip 2','No pienses solo en lo que quieres tener, sino en cómo quieres sentirte.',total=5.8,type_dur=2.4,seed=2))
 seq+=clip('t3',[('2051',11.34,14.50,'Tres, busca imágenes que representen tus sueños.')])
-seq.append(tcard('c3','Tip 3','Elige frases e imágenes que de verdad te emocionen.',total=4.0,type_dur=2.0,seed=3))
+seq.append(bcard('b3',3,'Tip 3','Elige frases e imágenes que de verdad te emocionen.',seed=3))
 seq+=clip('t4',[('2052',3.38,5.84,'Cuatro, dale vida a tu vision board.')])
-seq.append(tcard('c4','Tip 4','No tiene que quedar perfecto, solo tiene que representarte.',total=4.2,type_dur=2.2,seed=4))
+seq.append(bcard('b4',4,'Tip 4','No tiene que quedar perfecto, solo tiene que representarte.',total=5.2,seed=4))
 seq+=clip('t5',[('2053',5.96,8.40,'Quinto, ubícalo en un lugar especial.')])
-seq.append(tcard('c5','Tip 5','Ponlo donde puedas verlo todos los días.',total=3.8,type_dur=1.8,seed=5))
+seq.append(bcard('b5',5,'Tip 5','Ponlo donde puedas verlo todos los días.',seed=5))
 seq+=clip('z',[('2054',10.66,12.94,'En Prismabela creemos'),('2054',16.08,17.74,'que los pequeños rituales'),
                ('2054',27.50,30.16,'pueden transformar nuestros días.'),('2054',32.42,34.24,'Así que enciende una vela,'),
                ('2054',35.60,37.14,'conecta contigo'),('2054',40.84,45.08,'y comienza a construir este 2027 que tanto deseas.'),
                ('2056',0.74,4.34,'Cuéntanos cuál sería la palabra que definiría tu nuevo año.')])
-final(seq,'/home/user/Prismabela_Vision_Board_2027.mp4'); print('ok')
+final(seq,'/home/user/Prismabela_Vision_Board_2027_v2.mp4'); print('ok')
