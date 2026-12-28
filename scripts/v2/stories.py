@@ -72,50 +72,36 @@ def frame_b(t):
     title(im, t, '¿CUÁL ES TU PALABRA', 'del 2027?')
     sparkles(im, t, 2); return im
 
-# ---------- Story C: ¿Qué tan lista estás para tu 2027? (checklist + slider) ----------
-from board import CG, M7
+# ---------- Story C: ¿Cuántas ganas tienes de soñar en grande? (heart meter + slider) ----------
 BASE_C = board.board_base()
-ITEMS_C = ['Elegir mi palabra', 'Buscar mis imágenes', 'Escribir cómo quiero sentirme', 'Armar mi vision board']
-NW, NH = 760, 640
-def note_c():
-    k = 2; im = Image.new('RGBA', (NW*k, NH*k)); d = ImageDraw.Draw(im)
-    d.rectangle((0, 0, NW*k, NH*k), fill=(255, 248, 215, 255))
-    for y in range(150, NH, 110): d.line((30*k, y*k, (NW-30)*k, y*k), fill=(150, 190, 220, 200), width=2*k)
-    d.line((90*k, 0, 90*k, NH*k), fill=(230, 120, 130, 200), width=2*k)
-    d.text((NW/2*k, 78*k), 'Mi 2027', font=SC(96*k), fill=WINE + (255,), anchor='mm')
-    for i, it in enumerate(ITEMS_C):
-        y = 205 + i*110
-        d.rounded_rectangle((115*k, (y-24)*k, 163*k, (y+24)*k), radius=8*k, outline=WINE + (255,), width=4*k)
-        d.text((190*k, y*k), it, font=CG(50*k), fill=(60, 45, 45, 255), anchor='lm')
-    return im.resize((NW, NH), Image.LANCZOS)
-NOTE_C = note_c()
-def check(im, x, y, p):
-    if p <= 0: return
-    d = ImageDraw.Draw(im); pts = [(x-14, y+2), (x-3, y+15), (x+22, y-20)]
-    seg1 = min(1, p*2); seg2 = max(0, min(1, p*2-1))
-    d.line([pts[0], (pts[0][0]+(pts[1][0]-pts[0][0])*seg1, pts[0][1]+(pts[1][1]-pts[0][1])*seg1)], fill=(200, 30, 50, 255), width=9)
-    if seg2 > 0: d.line([pts[1], (pts[1][0]+(pts[2][0]-pts[1][0])*seg2, pts[1][1]+(pts[2][1]-pts[1][1])*seg2)], fill=(200, 30, 50, 255), width=9)
+HEART_BIG = ['   ####     ####   ', '  ######   ######  ', ' ######## ######## ', '###################',
+             '###################', '###################', ' ################# ', '  ###############  ',
+             '   #############   ', '    ###########    ', '     #########     ', '      #######      ',
+             '       #####       ', '        ###        ', '         #         ']
+HB = 38; HG = 2
+HCELLS = [(x, y) for y in range(len(HEART_BIG)) for x in range(len(HEART_BIG[0])) if HEART_BIG[y][x] == '#']
+HCELLS.sort(key=lambda c: (-c[1], abs(c[0]-9)))  # fill from the bottom up, centre first
+HRED = bead((215, 38, 61), HB); HGHOST = bead((235, 215, 185), HB)
 def frame_c(t):
-    im = BASE_C.copy(); cx, cy = W/2, 885
-    p = (t-0.5)/0.45
-    if p > 0:
-        place(im, NOTE_C, cx, cy - 30*(1-ease(p)), -2 + 10*(1-ease(p)), 'pin', scale=pop(p), alpha=min(1, p*2.5))
-    if t > 1.0:
-        a = math.radians(-2); x0, y0 = cx - NW/2, cy - NH/2
-        for i in range(3):  # first three ticked, the last one waits for you
-            lx, ly = x0 + 139, y0 + 205 + i*110
-            rx = cx + (lx-cx)*math.cos(a) - (ly-cy)*math.sin(a); ry = cy + (lx-cx)*math.sin(a) + (ly-cy)*math.cos(a)
-            check(im, rx, ry, (t - (1.4 + i*0.7))/0.35)
-        if t > 3.6:  # last box blinks
-            lx, ly = x0 + 139, y0 + 205 + 3*110
-            rx = cx + (lx-cx)*math.cos(a) - (ly-cy)*math.sin(a); ry = cy + (lx-cx)*math.sin(a) + (ly-cy)*math.cos(a)
-            g = Image.new('RGBA', (W, H)); al = int(120*(0.5+0.5*math.sin(t*6)))
-            ImageDraw.Draw(g).rounded_rectangle((rx-32, ry-32, rx+32, ry+32), radius=10, outline=GOLD + (al,), width=6)
-            im.alpha_composite(g)
-    title(im, t, '¿QUÉ TAN LISTA ESTÁS', 'para tu 2027?')
+    im = BASE_C.copy()
+    w = len(HEART_BIG[0])*(HB+HG); h = len(HEART_BIG)*(HB+HG)
+    lay = Image.new('RGBA', (w, h))
+    n = int(len(HCELLS)*min(1, max(0, (t-0.6)/3.0)))
+    for k, (x, y) in enumerate(HCELLS):
+        lay.alpha_composite(HRED if k < n else HGHOST, (x*(HB+HG), y*(HB+HG)))
+    s = 1.0
+    if t > 3.7: s = 1 + 0.05*max(0, math.sin((t-3.7)*2*math.pi*1.2))**4  # heartbeat
+    if s != 1.0: lay = lay.resize((int(w*s), int(h*s)), Image.BICUBIC)
+    if t > 3.6:  # warm glow once full
+        g = Image.new('RGBA', (W, H)); al = int(90*ease((t-3.6)/0.6))
+        ImageDraw.Draw(g).ellipse((W/2-330, 900-300, W/2+330, 900+300), fill=(255, 160, 150, al))
+        from PIL import ImageFilter
+        im.alpha_composite(g.filter(ImageFilter.GaussianBlur(60)))
+    im.alpha_composite(lay, (int(W/2 - lay.width/2), int(890 - lay.height/2)))
+    title(im, t, '¿CUÁNTAS GANAS TIENES', 'de soñar en grande?')
     sparkles(im, t, 3); return im
 
 if __name__ == '__main__':
     print(render('Prismabela_Historia_VB_que_pondrias', frame_a, 6.0))
     print(render('Prismabela_Historia_VB_tu_palabra', frame_b, 7.6))
-    print(render('Prismabela_Historia_VB_que_tan_lista', frame_c, 6.5))
+    print(render('Prismabela_Historia_VB_ganas_de_sonar', frame_c, 6.0))
