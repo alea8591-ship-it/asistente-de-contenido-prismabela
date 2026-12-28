@@ -1,9 +1,42 @@
 from lib import *
 import lib
 from board import bcard
-lib.SKIP.add(1)
 lib.ZOOM=',scale=1458:2592:flags=lanczos,crop=1080:1920:189:150'
 os.chdir(B+'vb')
+
+def tight(src,a,b,cap,loud=-28,gap=0.45):
+    """Cut from where Isa actually starts speaking (her voice is loud) to where she stops,
+    splitting at internal waits. Off-camera prompting is quieter and is left out."""
+    au,db=wav(src); fr=lambda t:max(0,min(len(db)-1,int(t/0.02)))
+    idx=[i for i in range(fr(a-0.3),fr(b+0.3)) if db[i]>loud]
+    if not idx: return [(src,a,b,cap)]
+    groups=[[idx[0]]]
+    for i in idx[1:]:
+        if (i-groups[-1][-1])*0.02>gap: groups.append([i])
+        else: groups[-1].append(i)
+    groups=[g for g in groups if len(g)>=4]
+    segs,_=model().transcribe(au[int(max(0,a-0.3)*16000):int((b+0.3)*16000)],language='es',word_timestamps=True,condition_on_previous_text=False)
+    mids=[(w.start+w.end)/2+max(0,a-0.3) for sg in segs for w in sg.words]
+    words=cap.split(); out=[]; used=0
+    spans=[]
+    for g in groups:
+        j=g[0]
+        while j>0 and (g[0]-j)*0.02<0.2 and db[j-1]>-42: j-=1
+        st=j*0.02-0.03+0.04
+        en=g[-1]*0.02+0.02; lim=en+0.3
+        while en<lim and db[fr(en)]>-40: en+=0.02
+        spans.append((round(st,2),round(en+0.06,2)))
+    cnt=[max(1,sum(1 for m in mids if s0-0.2<=m<=s1+0.2)) for s0,s1 in spans]
+    for gi,(st,en) in enumerate(spans):
+        k=len(words)-used if gi==len(spans)-1 else max(1,round(len(words)*cnt[gi]/sum(cnt)))
+        out.append((src,st,en,' '.join(words[used:used+k]))); used+=k
+        lib.FIX[(src,st)]=en
+    return out
+def tclip(name,pieces):
+    ps=[]
+    for p in pieces: ps+=tight(*p)
+    for p in ps: print('cut',p,flush=True)
+    return clip(name,ps)
 
 def tcard(name,label,q,total=4.4,type_dur=2.4,seed=1):
     """Vision board card: wine bg, gold confetti + twinkles, typewriter text, soft clicks. No hats."""
@@ -48,20 +81,20 @@ def tcard(name,label,q,total=4.4,type_dur=2.4,seed=1):
     return f'{name}.mov'
 
 seq=[]
-seq+=clip('a',[('2046',20.42,24.74,'¿Quieres empezar este 2027 con claridad, intención y propósito?'),
+seq+=tclip('a',[('2046',20.42,24.74,'¿Quieres empezar este 2027 con claridad, intención y propósito?'),
                ('2048',7.72,12.40,'Hoy desde Prismabela te damos 5 tips para crear tu vision board.')])
-seq+=clip('t1',[('2049',0.84,3.04,'Uno, crea un ambiente que te inspire.')])
-seq.append(bcard('b1',1,'Tip 1','Prepara un espacio tranquilo y regálate un momento para conectar contigo.',total=5.8,type_dur=2.4,seed=1))
-seq+=clip('t2',[('2050',8.42,11.10,'Dos, define qué quieres para tu vida.')])
-seq.append(bcard('b2',2,'Tip 2','No pienses solo en lo que quieres tener, sino en cómo quieres sentirte.',total=5.8,type_dur=2.4,seed=2))
-seq+=clip('t3',[('2051',11.34,14.50,'Tres, busca imágenes que representen tus sueños.')])
-seq.append(bcard('b3',3,'Tip 3','Elige frases e imágenes que de verdad te emocionen.',seed=3))
-seq+=clip('t4',[('2052',3.38,5.84,'Cuatro, dale vida a tu vision board.')])
-seq.append(bcard('b4',4,'Tip 4','No tiene que quedar perfecto, solo tiene que representarte.',total=5.2,seed=4))
-seq+=clip('t5',[('2053',5.96,8.40,'Quinto, ubícalo en un lugar especial.')])
-seq.append(bcard('b5',5,'Tip 5','Ponlo donde puedas verlo todos los días.',seed=5))
-seq+=clip('z',[('2054',10.66,12.94,'En Prismabela creemos'),('2054',16.08,17.74,'que los pequeños rituales'),
+seq+=tclip('t1',[('2049',0.84,3.04,'Uno, crea un ambiente que te inspire.')])
+seq.append(bcard('b1',1,'Tip 1','Prepara un espacio tranquilo para conectar contigo.',total=3.5,type_dur=1.3,seed=1))
+seq+=tclip('t2',[('2050',8.42,11.10,'Dos, define qué quieres para tu vida.')])
+seq.append(bcard('b2',2,'Tip 2','Piensa en cómo quieres sentirte, no solo en lo que quieres tener.',total=3.7,type_dur=1.3,seed=2))
+seq+=tclip('t3',[('2051',11.34,14.50,'Tres, busca imágenes que representen tus sueños.')])
+seq.append(bcard('b3',3,'Tip 3','Elige frases e imágenes que te emocionen.',total=3.4,type_dur=1.3,seed=3))
+seq+=tclip('t4',[('2052',3.38,5.84,'Cuatro, dale vida a tu vision board.')])
+seq.append(bcard('b4',4,'Tip 4','No tiene que ser perfecto, solo tiene que representarte.',total=3.5,type_dur=1.3,seed=4))
+seq+=tclip('t5',[('2053',5.96,8.40,'Quinto, ubícalo en un lugar especial.')])
+seq.append(bcard('b5',5,'Tip 5','Ponlo donde puedas verlo todos los días.',total=3.4,type_dur=1.3,seed=5))
+seq+=tclip('z',[('2054',10.66,12.94,'En Prismabela creemos'),('2054',16.08,17.74,'que los pequeños rituales'),
                ('2054',27.50,30.16,'pueden transformar nuestros días.'),('2054',32.42,34.24,'Así que enciende una vela,'),
                ('2054',35.60,37.14,'conecta contigo'),('2054',40.84,45.08,'y comienza a construir este 2027 que tanto deseas.'),
                ('2056',0.74,4.34,'Cuéntanos cuál sería la palabra que definiría tu nuevo año.')])
-final(seq,'/home/user/Prismabela_Vision_Board_2027_v2.mp4'); print('ok')
+final(seq,'/home/user/Prismabela_Vision_Board_2027_v3.mp4'); print('ok')

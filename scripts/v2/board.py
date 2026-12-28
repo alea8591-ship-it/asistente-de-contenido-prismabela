@@ -234,7 +234,8 @@ def bcard(name, tip, label, q, total=4.8, type_dur=2.2, seed=1):
     sparks = [(rnd.uniform(40, W-40), rnd.choice([rnd.uniform(60, 230), rnd.uniform(1420, 1880)]), rnd.choice([7, 10, 13]), rnd.uniform(0, 6.28)) for _ in range(14)]
     f = M8(56); d0 = ImageDraw.Draw(prev); lines = wrap(d0, q.upper(), f, 900); lh = 74
     top = 1530 - (len(lines)-1)*lh/2; n = sum(len(l) for l in lines)
-    T0 = 1.25  # typing start
+    T0 = 0.75  # typing start
+    import shutil; shutil.rmtree(name, ignore_errors=True)
     os.makedirs(name, exist_ok=True); nf = int(round(total*FPS)); pops = []
     for i in range(nf):
         t = i/FPS; im = prev.copy()
@@ -244,12 +245,12 @@ def bcard(name, tip, label, q, total=4.8, type_dur=2.2, seed=1):
             gl = Image.new('RGBA', (220, 220)); ImageDraw.Draw(gl).ellipse((40, 30, 180, 170), fill=(255, 200, 100, int(70+25*math.sin(t*9))))
             im.alpha_composite(gl.filter(ImageFilter.GaussianBlur(22)), (205-110, 1235-175))
         for j, (tp, sp, cx, cy, rot, fix) in enumerate(new):
-            t0 = 0.25 + j*0.28
+            t0 = 0.12 + j*0.16
             if i == int(t0*FPS): pops.append(t0)
-            p = (t - t0)/0.42
+            p = (t - t0)/0.34
             if p <= 0: continue
             place(im, sp, cx, cy - 30*(1-ease(p)), rot + 14*(1-ease(p)), fix, scale=pop(p), alpha=min(1, p*2.5))
-        if tip == 5: lights(im, t, ease((t-0.9)/0.8))
+        if tip == 5: lights(im, t, ease((t-0.5)/0.6))
         d = ImageDraw.Draw(im)
         for (x, y, r, ph) in sparks:
             a = 0.5 + 0.5*math.sin(t*3 + ph); spark(d, x, y, r*(0.6+0.5*a), GOLD+(int(110+145*a),))
