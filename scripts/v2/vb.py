@@ -23,9 +23,16 @@ def tight(src,a,b,cap,loud=-28,gap=0.45):
         j=g[0]
         while j>0 and (g[0]-j)*0.02<0.2 and db[j-1]>-42: j-=1
         st=j*0.02-0.03+0.04
-        en=g[-1]*0.02+0.02; lim=en+0.3
-        while en<lim and db[fr(en)]>-40: en+=0.02
-        spans.append((round(st,2),round(en+0.06,2)))
+        en=g[-1]*0.02+0.02
+        last=en  # keep soft endings like a final "s", but stop if another voice starts
+        dip=False
+        for t in np.arange(en,en+0.32,0.02):
+            d=db[fr(t)]
+            if d<-44: dip=True
+            elif d>-36 and dip: break
+            if d>-50: last=t+0.02
+        en=last
+        spans.append((round(st,2),round(en+0.05,2)))
     cnt=[max(1,sum(1 for m in mids if s0-0.2<=m<=s1+0.2)) for s0,s1 in spans]
     for gi,(st,en) in enumerate(spans):
         k=len(words)-used if gi==len(spans)-1 else max(1,round(len(words)*cnt[gi]/sum(cnt)))
