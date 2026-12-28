@@ -1,0 +1,14 @@
+# Medios y datos: no se guardan en el repo
+*.mp4
+*.mov
+*.MOV
+*.wav
+*.jpg
+*.jpeg
+*.png
+*.HEIC
+*.heic
+*.docx
+__pycache__/
+.env
+*.env
