@@ -20,8 +20,9 @@ def txt(im, lines, cx, y):  # wine text on the satin, never over the accessories
     for t, f, dy in lines:
         ds.text((cx, y), t, font=f, fill=(255, 255, 255, 200), anchor='mm'); d.text((cx, y), t, font=f, fill=WINE+(255,), anchor='mm'); y += dy
     im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(6))); im.alpha_composite(lay); return im.convert('RGB')
-order = ['1758', '1766', '1797', '1835', '1709']
-for i, n in enumerate(order):
+if __name__ == '__main__':
+  order = ['1758', '1766', '1797', '1835', '1709']
+  for i, n in enumerate(order):
     im = crop45(n)
     if i == 0: im = txt(im, [('Brillo dorado', SC(104), 100), ('para cerrar el año', SC(72), 88), ('HECHO A MANO EN MIYUKI', M7(24), 0)], 750, 150)
     if i == 4: im = txt(im, [('Hecho a mano,', SC(84), 80), ('cuenta por cuenta', SC(84), 0)], 780, 140)
